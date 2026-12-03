@@ -8,7 +8,10 @@ import { verifyJwtToken } from '../middleware/auth';
 let io: SocketIOServer | null = null;
 
 export function initSocketServer(httpServer: http.Server): SocketIOServer {
-  const allowedOrigins = env.CLIENT_URL.split(',').map((o) => o.trim());
+  const allowedOrigins = env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean);
+  if (process.env.RENDER_EXTERNAL_URL) {
+    allowedOrigins.push(process.env.RENDER_EXTERNAL_URL.trim());
+  }
   io = new SocketIOServer(httpServer, {
     cors: {
       origin: (origin, callback) => {

@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { connectDatabase, disconnectDatabase } from '../config/db';
+import { env } from '../config/env';
 import { ApplicationSettingsModel } from '../models/ApplicationSettings';
 import { ProjectModel } from '../models/Project';
 import { UserModel } from '../models/User';
@@ -144,5 +145,19 @@ describe('Phase 2: SSRF, Security, Compliance & Core API', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(overviewRes.status).toBe(200);
     expect(overviewRes.body.metrics.totalProjects).toBe(0);
+
+    // Optional DISABLE_PUBLIC_REGISTER locks additional signups once an admin exists
+    const prevDisableReg = env.DISABLE_PUBLIC_REGISTER;
+    env.DISABLE_PUBLIC_REGISTER = true;
+    try {
+      const blockedReg = await request(app).post('/api/auth/register').send({
+        email: 'extra@studio.test',
+        name: 'Extra',
+        password: 'StrongPassword123!',
+      });
+      expect(blockedReg.status).toBe(403);
+    } finally {
+      env.DISABLE_PUBLIC_REGISTER = prevDisableReg;
+    }
   });
 });

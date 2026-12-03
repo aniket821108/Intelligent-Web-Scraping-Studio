@@ -1,7 +1,9 @@
 import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
+import fs from 'fs';
 import helmet from 'helmet';
+import path from 'path';
 import { getDatabaseHealth } from './config/db';
 import { env } from './config/env';
 import { logger } from './config/logger';
@@ -28,10 +30,20 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          'img-src': ["'self'", 'data:', 'https:', 'http:'],
+          'connect-src': ["'self'", 'https:', 'http:', 'ws:', 'wss:'],
+        },
+      },
     }),
   );
 
-  const allowedOrigins = env.CLIENT_URL.split(',').map((o) => o.trim());
+  const allowedOrigins = env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean);
+  if (process.env.RENDER_EXTERNAL_URL) {
+    allowedOrigins.push(process.env.RENDER_EXTERNAL_URL.trim());
+  }
   app.use(
     cors({
       origin: (origin, callback) => {
@@ -107,6 +119,25 @@ export function createApp() {
   app.use('/api/records', recordRoutes);
   app.use('/api/exports', exportRoutes);
   app.use('/api/ai', aiRoutes);
+
+  if (env.SERVE_STATIC_CLIENT) {
+    const candidateDirs = [
+      path.resolve(process.cwd(), 'client/dist'),
+      path.resolve(__dirname, '../../../client/dist'),
+    ];
+    const staticDir = candidateDirs.find((dir) =>
+      fs.existsSync(path.join(dir, 'index.html')),
+    );
+    if (staticDir) {
+      app.use(express.static(staticDir));
+      app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) {
+          return next();
+        }
+        return res.sendFile(path.join(staticDir, 'index.html'));
+      });
+    }
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);

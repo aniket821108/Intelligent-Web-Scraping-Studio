@@ -1,0 +1,67 @@
+services:
+  - type: keyvalue
+    name: scraping-studio-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  - type: web
+    name: scraping-studio-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "5000"
+      - key: SERVE_STATIC_CLIENT
+        value: "true"
+      - key: ALLOW_TEST_MOCK_SITE
+        value: "false"
+      - key: EMBEDDED_WORKER
+        value: "true"
+      - key: DEFAULT_CONCURRENCY
+        value: "3"
+      - key: MAX_CONCURRENCY
+        value: "5"
+      - key: DEFAULT_REQUEST_INTERVAL_MS
+        value: "1500"
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SETTINGS_ENCRYPTION_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: DISABLE_PUBLIC_REGISTER
+        value: "false"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: scraping-studio-redis
+          property: connectionString
+
+  - type: web
+    name: scraping-studio-web
+    runtime: static
+    buildCommand: npm ci --ignore-scripts && npm run build --workspace=shared && npm run build --workspace=client
+    staticPublishPath: ./client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: scraping-studio-api
+          property: url

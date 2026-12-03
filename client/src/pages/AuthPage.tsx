@@ -131,7 +131,7 @@ export default function AuthPage() {
                 {mode === 'login' ? 'Need an account? Register' : 'Already registered? Sign in'}
               </button>
 
-              {mode === 'login' && (
+              {mode === 'login' && import.meta.env.DEV && (
                 <button
                   type="button"
                   className="text-indigo-400 hover:text-indigo-300"

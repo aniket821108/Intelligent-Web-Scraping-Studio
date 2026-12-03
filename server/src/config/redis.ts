@@ -6,10 +6,12 @@ let sharedClient: IORedis | null = null;
 let redisAvailable = false;
 
 export function createRedisConnection(url = env.REDIS_URL): IORedis {
+  const usesTls = url.startsWith('rediss://');
   const client = new IORedis(url, {
     maxRetriesPerRequest: null,
     enableReadyCheck: true,
     lazyConnect: true,
+    ...(usesTls ? { tls: { rejectUnauthorized: false } } : {}),
     retryStrategy(times) {
       if (env.NODE_ENV === 'test') return null;
       return Math.min(times * 500, 5000);

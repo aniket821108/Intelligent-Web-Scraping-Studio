@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/react-query';
 import type { JobProgressEvent, TaskUpdateEvent } from '@scraping-studio/shared';
+import { SOCKET_BASE_URL } from '@/services/api';
 import { useAuthStore } from '@/store/authStore';
 import { useMonitorStore } from '@/store/monitorStore';
 
@@ -21,7 +22,7 @@ export function useSocketMonitor(selectedJobId?: string | null) {
     if (!token) return;
 
     if (!sharedSocket) {
-      sharedSocket = io({
+      sharedSocket = io(SOCKET_BASE_URL, {
         auth: { token },
         transports: ['websocket', 'polling'],
       });

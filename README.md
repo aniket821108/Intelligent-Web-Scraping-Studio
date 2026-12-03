@@ -77,4 +77,5 @@ npm run test:e2e
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [Compliance & Security](docs/COMPLIANCE.md)
 - [Windows 11 Setup Guide](docs/WINDOWS_SETUP.md)
+- [Render Deployment Guide](docs/RENDER_DEPLOY.md)
 - [API Reference](docs/API_REFERENCE.md)

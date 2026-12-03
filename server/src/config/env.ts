@@ -37,6 +37,33 @@ const EnvSchema = z
       .optional()
       .transform((v) => v === 'true'),
     MOCK_SITE_PORT: z.coerce.number().int().min(1024).max(65535).default(4175),
+    SERVE_STATIC_CLIENT: z
+      .string()
+      .optional()
+      .transform((v) => v === 'true'),
+    DISABLE_PUBLIC_REGISTER: z
+      .string()
+      .optional()
+      .transform((v) => v === 'true'),
+  })
+  .superRefine((raw, ctx) => {
+    if (raw.NODE_ENV === 'production') {
+      if (raw.JWT_SECRET.startsWith('dev-only-')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['JWT_SECRET'],
+          message: 'JWT_SECRET must be explicitly set to a strong secret in production',
+        });
+      }
+      if (raw.SETTINGS_ENCRYPTION_KEY.startsWith('dev-only-')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SETTINGS_ENCRYPTION_KEY'],
+          message:
+            'SETTINGS_ENCRYPTION_KEY must be explicitly set to a strong secret in production',
+        });
+      }
+    }
   })
   .transform((raw) => ({
     ...raw,

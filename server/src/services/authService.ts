@@ -1,7 +1,13 @@
 import bcrypt from 'bcryptjs';
+import { env } from '../config/env';
 import { UserModel } from '../models/User';
 import { signJwtToken } from '../middleware/auth';
-import { ConflictError, NotFoundError, UnauthorizedError } from '../utils/errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+} from '../utils/errors';
 
 export interface AuthResult {
   token: string;
@@ -26,6 +32,9 @@ export async function registerUser(input: {
 
   const passwordHash = await bcrypt.hash(input.password, 10);
   const totalUsers = await UserModel.countDocuments();
+  if (env.DISABLE_PUBLIC_REGISTER && totalUsers > 0) {
+    throw new ForbiddenError('Public registration is disabled by administrator configuration');
+  }
   const role = totalUsers === 0 ? 'admin' : input.role ?? 'operator';
 
   const user = await UserModel.create({
