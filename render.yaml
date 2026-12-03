@@ -53,7 +53,7 @@ services:
   - type: web
     name: scraping-studio-web
     runtime: static
-    buildCommand: npm ci --ignore-scripts && npm run build --workspace=shared && npm run build --workspace=client
+    buildCommand: rm -f package-lock.json && npm install --include=dev --no-audit --no-fund && npm run build --workspace=shared && npm run build --workspace=client
     staticPublishPath: ./client/dist
     routes:
       - type: rewrite

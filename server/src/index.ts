@@ -37,8 +37,8 @@ async function bootstrap() {
     await recoverInterruptedJobs();
   }
 
-  server.listen(env.PORT, () => {
-    logger.info(`Scraping Studio API listening on http://localhost:${env.PORT}`, {
+  server.listen(env.PORT, '0.0.0.0', () => {
+    logger.info(`Scraping Studio API listening on http://0.0.0.0:${env.PORT}`, {
       env: env.NODE_ENV,
       embeddedWorker: env.EMBEDDED_WORKER && isRedisAvailable(),
     });
@@ -63,6 +63,8 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error) => {
+  const errDetail = error instanceof Error ? error.stack || error.message : String(error);
+  process.stderr.write(`Fatal startup error: ${errDetail}\n`);
   logger.error('Failed to start server', { error });
-  process.exit(1);
+  setTimeout(() => process.exit(1), 50);
 });

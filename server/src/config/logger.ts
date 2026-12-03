@@ -56,8 +56,11 @@ export function redactSensitive<T>(input: T, seen = new WeakSet<object>()): T {
 }
 
 const redactFormat = winston.format((info) => {
-  const cleaned = redactSensitive({ ...info });
-  return cleaned;
+  const cleaned = redactSensitive({ ...info }) as unknown as Record<string | symbol, unknown>;
+  for (const sym of Object.getOwnPropertySymbols(info)) {
+    cleaned[sym] = (info as unknown as Record<symbol, unknown>)[sym];
+  }
+  return cleaned as winston.Logform.TransformableInfo;
 });
 
 export const logger = winston.createLogger({
@@ -65,8 +68,8 @@ export const logger = winston.createLogger({
   silent: env.NODE_ENV === 'test',
   format: winston.format.combine(
     winston.format.timestamp(),
-    redactFormat(),
     winston.format.errors({ stack: true }),
+    redactFormat(),
     winston.format.json(),
   ),
   transports: [

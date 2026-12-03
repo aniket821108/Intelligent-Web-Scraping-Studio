@@ -15,7 +15,7 @@ export async function connectDatabase(uri = env.MONGODB_URI): Promise<typeof mon
   try {
     mongoose.set('strictQuery', true);
     await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: process.env.NODE_ENV === 'production' ? 15000 : 5000,
     });
     logger.info('Connected to MongoDB', {
       host: mongoose.connection.host,
