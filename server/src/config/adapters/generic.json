@@ -1,0 +1,33 @@
+{
+  "name": "GenericWebsiteAdapter",
+  "category": "generic",
+  "executionEnabled": true,
+  "defaultEngine": "auto",
+  "defaultFields": [
+    {
+      "key": "title",
+      "label": "Title",
+      "selector": "h1, meta[property='og:title']::attr(content), title",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "selector": "meta[name='description']::attr(content), meta[property='og:description']::attr(content), p",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "posterUrl",
+      "label": "Primary Image",
+      "selector": "meta[property='og:image']::attr(content), article img::attr(src), main img::attr(src)",
+      "attribute": "src",
+      "valueType": "url",
+      "required": false,
+      "enabled": true
+    }
+  ]
+}

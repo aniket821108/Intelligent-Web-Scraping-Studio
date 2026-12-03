@@ -1,0 +1,36 @@
+{
+  "name": "InspectionOnlyAdapter",
+  "domain": "*",
+  "category": "inspection_only",
+  "executionEnabled": false,
+  "inspectionOnly": true,
+  "complianceNotice": "Automated execution is disabled for compliance-locked or unverified domains until permissions, robots.txt, and terms of service are verified.",
+  "defaultEngine": "playwright",
+  "defaultFields": [
+    {
+      "key": "title",
+      "label": "Title",
+      "selector": "h1, meta[property='og:title']::attr(content), title",
+      "valueType": "string",
+      "required": true,
+      "enabled": true
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "selector": "meta[name='description']::attr(content), p",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "posterUrl",
+      "label": "Primary Image",
+      "selector": "meta[property='og:image']::attr(content), main img::attr(src)",
+      "attribute": "src",
+      "valueType": "url",
+      "required": false,
+      "enabled": true
+    }
+  ]
+}

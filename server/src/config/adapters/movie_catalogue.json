@@ -1,0 +1,134 @@
+{
+  "name": "MovieCatalogueAdapter",
+  "category": "movie_catalogue",
+  "executionEnabled": true,
+  "defaultEngine": "auto",
+  "itemContainerSelector": ".catalogue-card, .movie-card, [data-catalogue-item], article.title-card",
+  "defaultFields": [
+    {
+      "key": "title",
+      "label": "Title",
+      "selector": "[data-field='title'], .movie-title, .card-title, h1, h2",
+      "valueType": "string",
+      "required": true,
+      "enabled": true
+    },
+    {
+      "key": "contentType",
+      "label": "Content Type",
+      "selector": "[data-field='contentType'], .content-type, .badge-type",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "originalTitle",
+      "label": "Original Title",
+      "selector": "[data-field='originalTitle'], .original-title",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "selector": "[data-field='description'], .synopsis, .movie-description, meta[name='description']::attr(content)",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "releaseYear",
+      "label": "Release Year",
+      "selector": "[data-field='releaseYear'], .release-year, .year",
+      "valueType": "number",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "genres",
+      "label": "Genres",
+      "selector": "[data-field='genres'], .genre-tag, .genres span",
+      "multiple": true,
+      "valueType": "string[]",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "selector": "[data-field='language'], .language",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "country",
+      "label": "Country",
+      "selector": "[data-field='country'], .country",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "rating",
+      "label": "Rating",
+      "selector": "[data-field='rating'], .rating-score, .imdb-rating",
+      "valueType": "number",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "duration",
+      "label": "Duration",
+      "selector": "[data-field='duration'], .duration, .runtime",
+      "valueType": "string",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "director",
+      "label": "Director",
+      "selector": "[data-field='director'], .director-list li, .director",
+      "multiple": true,
+      "valueType": "string[]",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "cast",
+      "label": "Cast",
+      "selector": "[data-field='cast'], .cast-list li, .cast-member",
+      "multiple": true,
+      "valueType": "string[]",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "posterUrl",
+      "label": "Poster URL",
+      "selector": "[data-field='poster'] img, .poster img, img.poster",
+      "attribute": "src",
+      "valueType": "url",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "thumbnailUrl",
+      "label": "Thumbnail URL",
+      "selector": "[data-field='thumbnail'] img, .thumbnail img",
+      "attribute": "src",
+      "valueType": "url",
+      "required": false,
+      "enabled": true
+    },
+    {
+      "key": "seasons",
+      "label": "Seasons",
+      "selector": "[data-field='seasons'], .seasons-count",
+      "valueType": "number",
+      "required": false,
+      "enabled": true
+    }
+  ]
+}

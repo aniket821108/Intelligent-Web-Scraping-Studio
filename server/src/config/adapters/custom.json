@@ -1,0 +1,8 @@
+{
+  "name": "CustomWebsiteAdapter",
+  "category": "custom",
+  "executionEnabled": true,
+  "defaultEngine": "auto",
+  "itemContainerSelector": "",
+  "defaultFields": []
+}

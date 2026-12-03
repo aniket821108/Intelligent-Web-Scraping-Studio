@@ -1,0 +1,37 @@
+{
+  "name": "intelligent-web-scraping-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-oriented Intelligent Web Scraping Studio with compliance-first architecture, modular adapters, BullMQ workers, and Socket.IO real-time monitoring.",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=shared && npm run build --workspace=server && npm run build --workspace=client",
+    "dev": "concurrently -n SHARED,SERVER,CLIENT -c cyan,green,magenta \"npm run dev --workspace=shared\" \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "dev:server": "npm run dev --workspace=server",
+    "dev:client": "npm run dev --workspace=client",
+    "dev:worker": "npm run dev:worker --workspace=server",
+    "start": "npm run start --workspace=server",
+    "test": "npm run test --workspace=server && npm run test --workspace=client",
+    "test:server": "npm run test --workspace=server",
+    "test:client": "npm run test --workspace=client",
+    "test:e2e": "playwright test",
+    "typecheck": "npm run typecheck --workspace=shared && npm run typecheck --workspace=server && npm run typecheck --workspace=client",
+    "seed": "npm run seed --workspace=server",
+    "mock:site": "npm run mock:site --workspace=server",
+    "playwright:install": "npx playwright install chromium",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
