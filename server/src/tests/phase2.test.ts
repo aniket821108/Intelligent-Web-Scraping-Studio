@@ -146,6 +146,33 @@ describe('Phase 2: SSRF, Security, Compliance & Core API', () => {
     expect(overviewRes.status).toBe(200);
     expect(overviewRes.body.metrics.totalProjects).toBe(0);
 
+    // Legacy DB Website records with removed adapterCategory (e.g. 'netmirror') heal cleanly on authorize
+    const legacyInsert = await WebsiteModel.collection.insertOne({
+      hostname: 'legacy-site.example.com',
+      baseUrl: 'https://legacy-site.example.com',
+      adapterCategory: 'netmirror',
+      approvalStatus: 'unverified',
+      executionEnabled: false,
+      robotsTxtStatus: 'allowed',
+      robotsCrawlDelayMs: 1500,
+      robotsRawSnippet: '',
+      tosChecked: false,
+      tosNotes: '',
+      userAuthorizationConfirmed: false,
+      authorizationNote: '',
+      rateLimitMs: 1500,
+    });
+    const healRes = await request(app)
+      .post(`/api/websites/${legacyInsert.insertedId.toString()}/authorize`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        userAuthorizationConfirmed: true,
+        tosChecked: true,
+        authorizationNote: 'Migrating legacy site',
+      });
+    expect(healRes.status).toBe(200);
+    expect(healRes.body.website.adapterCategory).toBe('generic');
+
     // Optional DISABLE_PUBLIC_REGISTER locks additional signups once an admin exists
     const prevDisableReg = env.DISABLE_PUBLIC_REGISTER;
     env.DISABLE_PUBLIC_REGISTER = true;

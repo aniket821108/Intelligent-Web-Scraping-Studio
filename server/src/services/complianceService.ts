@@ -1,5 +1,10 @@
 import robotsParser from 'robots-parser';
-import { AdapterCategory, ApprovalStatus } from '@scraping-studio/shared';
+import {
+  ADAPTER_CATEGORIES,
+  APPROVAL_STATUSES,
+  AdapterCategory,
+  ApprovalStatus,
+} from '@scraping-studio/shared';
 import { ApplicationSettingsModel } from '../models/ApplicationSettings';
 import { IWebsite, WebsiteModel } from '../models/Website';
 import { ComplianceBlockError, NotFoundError } from '../utils/errors';
@@ -36,6 +41,18 @@ export function getDomainComplianceRule(hostname: string) {
     }
   }
   return null;
+}
+
+function normalizeLegacyWebsiteEnums(
+  website: IWebsite,
+  restrictedRule: ReturnType<typeof getDomainComplianceRule>,
+): void {
+  if (!ADAPTER_CATEGORIES.includes(website.adapterCategory)) {
+    website.adapterCategory = restrictedRule?.adapterCategory ?? 'generic';
+  }
+  if (!APPROVAL_STATUSES.includes(website.approvalStatus)) {
+    website.approvalStatus = restrictedRule?.defaultApprovalStatus ?? 'unverified';
+  }
 }
 
 export interface RobotsCheckResult {
@@ -111,6 +128,7 @@ export async function inspectAndSyncWebsite(targetUrl: string): Promise<{
       lastCheckedAt: new Date(),
     });
   } else {
+    normalizeLegacyWebsiteEnums(website, restrictedRule);
     website.robotsTxtStatus = robots.robotsTxtStatus;
     website.robotsCrawlDelayMs = robots.crawlDelayMs;
     website.robotsRawSnippet = robots.rawSnippet;
@@ -226,6 +244,7 @@ export async function confirmWebsiteAuthorization(
   }
 
   const restrictedRule = getDomainComplianceRule(website.hostname);
+  normalizeLegacyWebsiteEnums(website, restrictedRule);
   if (restrictedRule?.lockedInspectionOnly) {
     website.adapterCategory = restrictedRule.adapterCategory;
     website.approvalStatus = 'inspection_only';

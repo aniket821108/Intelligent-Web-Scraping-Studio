@@ -90,7 +90,7 @@ export default function WebsiteAnalyzerPage() {
             <Label htmlFor="analyzerUrl">Target URL</Label>
             <Input
               id="analyzerUrl"
-              placeholder="https://example.com or http://127.0.0.1:4175/catalogue"
+              placeholder="https://example.com or https://books.toscrape.com"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
             />

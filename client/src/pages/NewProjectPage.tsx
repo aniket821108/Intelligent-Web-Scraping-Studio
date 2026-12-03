@@ -293,7 +293,7 @@ export default function NewProjectPage() {
                 <div className="flex gap-2">
                   <Input
                     id="targetUrl"
-                    placeholder="https://example.com or http://127.0.0.1:4175/catalogue"
+                    placeholder="https://example.com or https://books.toscrape.com"
                     value={targetUrl}
                     onChange={(e) => setTargetUrl(e.target.value)}
                   />
