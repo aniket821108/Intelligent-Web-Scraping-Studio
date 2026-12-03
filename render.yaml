@@ -64,4 +64,4 @@ services:
         fromService:
           type: web
           name: scraping-studio-api
-          property: url
+          envVarKey: RENDER_EXTERNAL_URL
